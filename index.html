@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#102a43">
-<title>Digital Skills Quiz – Thử thách kỹ năng số</title>
+<title>Thử thách kỹ năng số – Phiên bản 2</title>
 <style>
 :root{color-scheme:light;--navy:#102a43;--blue:#1769aa;--pale:#edf5fb;--ink:#172b3a;--muted:#5b6b78;--line:#d7e1e8;--green:#16794b;--green-bg:#e9f7ef;--red:#b42318;--red-bg:#fff0ee;--gold:#f2b84b}
 *{box-sizing:border-box}
@@ -38,6 +38,8 @@ h2{font-size:clamp(1.15rem,3vw,1.45rem);line-height:1.4;margin:0 0 20px}
 .feedback.bad{border-color:#f0b5af;background:var(--red-bg)}
 .feedback strong{display:block;margin-bottom:4px}
 .feedback p{margin:0}
+.remaining-tools{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:-8px 0 22px}
+.remaining-tools button{font-size:.9rem;padding:8px 13px}
 .actions{display:flex;justify-content:flex-end;gap:10px;margin-top:22px;flex-wrap:wrap}
 button.primary,button.secondary{border:0;border-radius:10px;padding:12px 19px;font:inherit;font-weight:750;cursor:pointer}
 .primary{background:var(--blue);color:white}
@@ -61,7 +63,7 @@ footer{padding:0 0 24px;text-align:center;color:var(--muted);font-size:.88rem}
 <header>
   <div class="header-inner">
     <div class="brand">DIGITAL LITERACY · QUIZ</div>
-    <h1>Digital Skills Quiz</h1>
+    <h1>Thử thách kỹ năng số – Phiên bản 2</h1>
     <p class="subtitle">Thử thách kỹ năng số · 10 câu hỏi thực tiễn</p>
   </div>
 </header>
@@ -74,6 +76,10 @@ footer{padding:0 0 24px;text-align:center;color:var(--muted);font-size:.88rem}
       </div>
       <div class="progress-track" role="progressbar" aria-label="Tiến độ bài làm" aria-valuemin="0" aria-valuemax="10" aria-valuenow="0" id="progress">
         <div class="progress-fill" id="progressFill"></div>
+      </div>
+      <div class="remaining-tools">
+        <button type="button" class="secondary" id="remainingToggle" aria-expanded="false" aria-controls="remainingOutput">Hiện số câu còn lại</button>
+        <span id="remainingOutput" class="pill hidden" role="status" aria-live="polite">Còn 10 câu</span>
       </div>
       <p class="question-label">Câu hỏi</p>
       <h2 id="question" tabindex="-1"></h2>
@@ -145,6 +151,7 @@ function renderQuestion(){
   $("answers").append(fragment);
   $("progressFill").style.width = `${current/questions.length*100}%`;
   $("progress").setAttribute("aria-valuenow",String(current));
+  updateRemaining();
   $("question").focus();
 }
 function selectAnswer(index){
@@ -168,6 +175,11 @@ function selectAnswer(index){
   $("next").disabled = false;
   $("progressFill").style.width = `${(current+1)/questions.length*100}%`;
   $("progress").setAttribute("aria-valuenow",String(current+1));
+  updateRemaining();
+}
+function updateRemaining(){
+  const remaining = questions.length - current - (answered ? 1 : 0);
+  $("remainingOutput").textContent = `Còn ${remaining} câu chưa trả lời`;
 }
 function showResult(){
   $("quiz").classList.add("hidden");
@@ -188,6 +200,12 @@ $("restart").addEventListener("click",()=>{
   $("result").classList.add("hidden");
   $("quiz").classList.remove("hidden");
   renderQuestion();
+});
+$("remainingToggle").addEventListener("click",()=>{
+  const output = $("remainingOutput");
+  const isHidden = output.classList.toggle("hidden");
+  $("remainingToggle").textContent = isHidden ? "Hiện số câu còn lại" : "Ẩn số câu còn lại";
+  $("remainingToggle").setAttribute("aria-expanded",String(!isHidden));
 });
 renderQuestion();
 </script>
